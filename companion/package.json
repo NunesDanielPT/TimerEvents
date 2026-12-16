@@ -1,6 +1,6 @@
 {
   "name": "nunes-timerevents",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Companion module for TIMER EVENTS (ShowKit)",
   "type": "module",
   "main": "src/main.js",

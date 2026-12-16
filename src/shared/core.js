@@ -77,7 +77,7 @@
     return '#' + v.map(n => (n < 16 ? '0' : '') + n.toString(16)).join('');
   }
 
-  /** Which traffic-light stage applies. left/total in ms; total 0 = no limit. */
+  /** Which colour stage applies. left/total in ms; total 0 = no limit. */
   function light(lights, left, total) {
     const L = lights || DEFAULT_LIGHTS;
     const st = L.stages;

@@ -31,7 +31,7 @@ test('pause, resume, reset', () => {
   assert.equal(e.view().text, '00:50'); e.run('toggle'); e.go(5); assert.equal(e.view().text, '00:45');
   e.run('reset'); assert.equal(e.view().text, '01:00'); assert.equal(e.view().st, 'idle');
 });
-test('traffic light by percentage, by seconds and gradual', () => {
+test('colours by percentage, by seconds and gradual', () => {
   const e = rig(); e.run('preset', { time: 100 }); e.run('start');
   assert.equal(e.view().color, '#2fd071'); e.go(75); assert.equal(e.view().color, '#ffc22e');
   e.go(15); assert.equal(e.view().color, '#ff4b3e'); assert.equal(e.view().blink, false);
@@ -112,6 +112,10 @@ test('event file round trip, PIN stays here', () => {
   assert.equal(JSON.stringify(e.publicSnapshot()).includes('1234'), false);
   const b = rig(); ok(b.run('loadEvent', { data: file })); assert.equal(b.view().name, 'Gala'); assert.equal(b.cfg.outputs[0].on, false);
   assert.equal(REMOTE.has('config') || REMOTE.has('loadEvent'), false);
+});
+test('files that used the removed traffic-light layout still open', () => {
+  const e = rig(); const f = JSON.parse(JSON.stringify(eventFile(e.cfg))); f.event.timers[0].layout = 'lights'; f.event.outputs[0].layout = 'lights';
+  ok(e.run('loadEvent', { data: f })); assert.equal(e.cfg.timers[0].layout, 'digits'); assert.equal(e.cfg.outputs[0].layout, 'auto');
 });
 test('time parsing', () => {
   for (const [s, v] of [['5', 300], ['5:30', 330], ['1:00:00', 3600], ['45s', 45], ['1h30', 5400], ['2,5', 150], ['x', null], ['', null]]) assert.equal(Core.parseTime(s), v, s);

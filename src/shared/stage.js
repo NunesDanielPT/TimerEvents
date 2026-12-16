@@ -53,8 +53,8 @@
     constructor(node, opts) { this.el = node; this.o = opts || {}; this.snap = null; this.kind = ''; this.own = node.className ? node.className + ' ' : ''; node.classList.add('stage'); }
     data(s) { this.snap = s; }
 
-    _build(kind, n) {
-      this.kind = kind + n; this.el.textContent = ''; const E = this.e = {};
+    _build(kind) {
+      this.kind = kind; this.el.textContent = ''; const E = this.e = {};
       E.main = el('div', 'st-main', this.el);
       if (kind === 'all') { E.grid = el('div', 'st-grid', E.main); E.cells = []; }
       else {
@@ -67,7 +67,6 @@
           E.mid.insertAdjacentHTML('beforeend', '<svg class="st-ring" viewBox="0 0 200 200"><circle class="t" cx="100" cy="100" r="96"/><circle class="v" cx="100" cy="100" r="96" pathLength="1000" stroke-dasharray="1000 1000"/></svg>');
           E.ring = E.mid.querySelector('.v');
         }
-        if (kind === 'lights') { E.lamps = el('div', 'st-lamps blinks', E.mid); for (let i = 0; i < n; i++) el('u', '', E.lamps); }
         if (kind === 'panel') E.list = el('div', 'st-list', E.mid);
         E.time = el('div', 'st-time blinks', E.mid);
         E.foot = el('div', 'st-foot', b); E.total = el('span', '', E.foot); E.next = el('span', '', E.foot);
@@ -87,14 +86,11 @@
       const all = src === 'all';
       const t = all ? null : cfg.timers.find(x => x.id === (src === 'sel' ? cfg.selected : src)) || cfg.timers[0];
       let kind = all ? 'all' : o.layout || (out && out.layout !== 'auto' ? out.layout : t.layout);
-      if (kind === 'all' && !all) kind = 'digits';
+      if (!['digits', 'ring', 'fill', 'panel', 'bar', 'all'].includes(kind) || (kind === 'all' && !all)) kind = 'digits';
       const v = all ? null : C.view(t, rt.timers[t.id], cfg, now, wall);
       if (kind === 'panel' && !v.sub) kind = 'digits';
-      if (v && v.mode === 'clock' && (kind === 'lights' || kind === 'ring' || kind === 'bar')) kind = 'digits';
-      const lights = (t && t.lights) || cfg.lights;
-      // the overtime stage reuses the last lamp, as on a real traffic light
-      const nLamps = Math.max(1, lights.stages.filter((x, i) => i === 0 || +x.at > 0).length);
-      if (this.kind !== kind + (kind === 'lights' ? nLamps : 0)) this._build(kind, kind === 'lights' ? nLamps : 0);
+      if (v && v.mode === 'clock' && (kind === 'ring' || kind === 'bar')) kind = 'digits';
+      if (this.kind !== kind) this._build(kind);
       const E = this.e, font = cfg.look.font;
       const sh = (out && out.show) || o.show || { title: true, sub: true, bar: true, clock: false, next: true };
       const black = !!(out && rt.black[out.id]);
@@ -127,12 +123,6 @@
         // digits use the height that the other rows leave free
         put(E.time, '--tall', (kind === 'bar' ? 49 : 88) - (sh.title || sh.clock ? 12 : 0) - (other || nxt ? 10 : 0) - (sh.bar && hasBar && kind !== 'bar' ? 7 : 0) + 'cqh');
         if (E.ring) { const a = Math.round((v.mode === 'up' ? 1 - v.frac : v.frac) * 2000) / 2; if (E.ring._a !== a) { E.ring._a = a; E.ring.setAttribute('stroke-dasharray', a + ' 1001'); E.ring.style.visibility = a ? '' : 'hidden'; } }
-        if (E.lamps) {
-          E.lamps.classList.toggle('blinks', !!blink); put(E.lamps, '--n', nLamps);
-          const order = lights.stages.filter((x, i) => i === 0 || +x.at > 0).reverse(); // red at the top
-          const lit = Math.max(0, nLamps - 1 - Math.min(v.stage, nLamps - 1));
-          order.forEach((x, i) => { put(E.lamps.children[i], '--l', x.color); put(E.lamps.children[i], 'cls', i === lit ? 'on' : ''); });
-        }
         if (E.list) {
           const max = 9, at = v.sub.index, from = Math.max(0, Math.min(at - 3, v.subs.length - max)), L = v.subs.slice(from, from + max);
           const k = JSON.stringify(L.map(x => [x.name, x.dur, x.state, x.state === 'done' && x.used ? Math.round(x.used / 1000) : 0]));

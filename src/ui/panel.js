@@ -11,7 +11,7 @@ const L = (pt, en) => (S && S.cfg.lang === 'en' ? en : pt);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ic = n => ICONS.svg(n);
 const cur = () => S.cfg.timers.find(t => t.id === S.cfg.selected);
-const LAYOUTS = () => ({ digits: L('Dígitos', 'Digits'), ring: L('Anel', 'Ring'), lights: L('Semáforo', 'Traffic light'), fill: L('Ecrã a cor', 'Full colour'), panel: L('Lista de oradores', 'Speaker list'), bar: L('Barra', 'Bar') });
+const LAYOUTS = () => ({ digits: L('Dígitos', 'Digits'), ring: L('Anel', 'Ring'), fill: L('Ecrã a cor', 'Full colour'), panel: L('Lista de oradores', 'Speaker list'), bar: L('Barra', 'Bar') });
 const opt = (v, txt, sel) => `<option value="${esc(v)}"${String(v) === String(sel) ? ' selected' : ''}>${esc(txt)}</option>`;
 const T = sec => Core.fmt(sec);
 
@@ -76,7 +76,7 @@ function drawDeck() {
     <select data-tset="mode" aria-label="${L('Tipo de contagem', 'Kind of count')}">${Object.entries(M).map(([k, v]) => opt(k, v, t.mode)).join('')}</select>
     ${t.mode === 'until' ? `<input type="time" data-tset="until" value="${esc(t.until)}">` : t.mode === 'clock' ? '' : `<input type="text" class="time num" data-time="total" value="${t.mode === 'up' && !t.dur ? '' : T(t.dur)}" placeholder="${t.mode === 'up' ? L('sem limite', 'no limit') : ''}" title="${L('15 = 15 minutos, 5:30, 1:00:00 ou 45s', '15 = 15 minutes, 5:30, 1:00:00 or 45s')}">`}
     <select data-tset="layout" aria-label="${L('Modelo', 'Layout')}">${Object.entries(LAYOUTS()).map(([k, v]) => opt(k, v, t.layout)).join('')}</select>
-    <button class="btn" data-act="timerLights">${ic('light')}${t.lights ? L('Semáforo próprio', 'Own light') : L('Semáforo', 'Light')}</button>
+    <button class="btn" data-act="timerLights">${ic('colour')}${t.lights ? L('Cores próprias', 'Own colours') : L('Cores', 'Colours')}</button>
     <button class="btn quiet ic" data-run="timerCopy" data-timer="${t.id}" title="${L('Duplicar timer', 'Duplicate timer')}">${ic('copy')}</button>
     <button class="btn quiet ic bad" data-act="timerDel" title="${L('Apagar timer', 'Delete timer')}">${ic('trash')}</button>`);
 

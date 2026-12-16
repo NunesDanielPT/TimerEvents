@@ -1,8 +1,8 @@
 {
   "name": "timer-events",
   "productName": "TIMER EVENTS",
-  "version": "1.0.0",
-  "description": "Stage timers for live events: several timers, sub-timers, traffic light, HDMI / NDI / network outputs and Companion. Part of ShowKit.",
+  "version": "1.0.1",
+  "description": "Stage timers for live events: several timers, sub-timers, colours that follow the time left, HDMI / NDI / network outputs and Companion. Part of ShowKit.",
   "main": "src/main/main.js",
   "author": "Daniel Nunes <https://github.com/NunesDanielPT>",
   "license": "MIT",

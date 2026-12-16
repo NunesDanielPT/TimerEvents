@@ -16,9 +16,9 @@ Created by **Daniel Nunes** ([github.com/NunesDanielPT](https://github.com/Nunes
 |---|---|
 | **Timers** | Countdown, count up, until a time of day, clock. They keep the right time even if the app or the PC restarts. |
 | **Speakers** | A 40-minute panel can have one speaker with 15 minutes, another with 5 and another with 10. Shows the speaker's time and the total, the spare time or the delay, and can share what is left among the next speakers. |
-| **Traffic light** | The colour follows the time left. Any number of colours, by percentage or by time, stepped or gradual, blinking or not, for every timer or just for one. |
+| **Colours** | The colour follows the time left. Any number of colours, by percentage or by time, stepped or gradual, blinking or not, for every timer or just for one. |
 | **Outputs** | As many as needed. HDMI opens full screen on the chosen display and comes back if the cable is unplugged and plugged in. NDI from 720p to 4K, optionally transparent. Every output is also a web page for tablets, vMix or OBS. |
-| **Layouts** | Digits, ring, traffic light, full colour, speaker list, bar, and every timer together. |
+| **Layouts** | Digits, ring, full colour, speaker list, bar, and every timer together. |
 | **Messages** | To one output or all of them, next to the timer or full screen. |
 | **Control** | Panel, keyboard, phone, Companion and HTTP. |
 
@@ -41,7 +41,7 @@ Created by **Daniel Nunes** ([github.com/NunesDanielPT](https://github.com/Nunes
 | `goto` | `timer`, `sub` (speaker number) |
 | `select` | `timer`, or `step` = 1 / -1 |
 | `route` | `output`, `timer` (number, `sel` or `all`) |
-| `layout` | `output`, `layout` = `auto` `digits` `ring` `lights` `fill` `panel` `bar` |
+| `layout` | `output`, `layout` = `auto` `digits` `ring` `fill` `panel` `bar` |
 | `outputOn` `black` | `output`, `on` = `on` `off` `toggle` |
 | `flash` | `output` |
 | `message` | `text` or `index`, `target`, `pos` = `bar` or `full`, `color`, `blink`, `secs` |

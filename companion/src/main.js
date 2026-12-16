@@ -122,7 +122,7 @@ class TimerEvents extends InstanceBase {
     act('preset', L('Tempo rápido', 'Quick time'), [O.timer, O.preset, { type: 'checkbox', id: 'start', label: L('Iniciar logo', 'Start at once'), default: false }], o => ['preset', o]);
     act('goto', L('Passar para um orador', 'Go to a speaker'), [O.timer, { type: 'number', id: 'sub', label: L('Número do orador', 'Speaker number'), default: 1, min: 1, max: 99 }], o => ['goto', { timer: o.timer, sub: String(o.sub) }]);
     act('route', L('Enviar timer para uma saída', 'Send a timer to an output'), [O.output, O.source], o => ['route', o]);
-    act('layout', L('Modelo de uma saída', 'Layout of an output'), [O.output, { type: 'dropdown', id: 'layout', label: L('Modelo', 'Layout'), default: 'auto', choices: [['auto', L('O do timer', 'The timer’s')], ['digits', L('Dígitos', 'Digits')], ['ring', L('Anel', 'Ring')], ['lights', L('Semáforo', 'Traffic light')], ['fill', L('Ecrã a cor', 'Full colour')], ['panel', L('Lista de oradores', 'Speaker list')], ['bar', L('Barra', 'Bar')]].map(([id, label]) => ({ id, label })) }], o => ['layout', o]);
+    act('layout', L('Modelo de uma saída', 'Layout of an output'), [O.output, { type: 'dropdown', id: 'layout', label: L('Modelo', 'Layout'), default: 'auto', choices: [['auto', L('O do timer', 'The timer’s')], ['digits', L('Dígitos', 'Digits')], ['ring', L('Anel', 'Ring')], ['fill', L('Ecrã a cor', 'Full colour')], ['panel', L('Lista de oradores', 'Speaker list')], ['bar', L('Barra', 'Bar')]].map(([id, label]) => ({ id, label })) }], o => ['layout', o]);
     act('output', L('Ligar ou desligar saída', 'Turn an output on or off'), [O.output, O.on], o => ['outputOn', o]);
     act('black', L('Preto', 'Black'), [O.outputAll, O.on], o => ['black', o]);
     act('flash', L('Piscar', 'Flash'), [O.outputAll], o => ['flash', o]);
@@ -135,7 +135,7 @@ class TimerEvents extends InstanceBase {
     const L = this.L, O = this.opts(), F = {}, on = { bgcolor: WAIT, color: INK };
     const yes = (id, name, options, cb, defaultStyle = on) => { F[id] = { type: 'boolean', name, options, defaultStyle, callback: f => !!(this.online && cb(f.options, this.snap)) }; };
     F.timer_look = {
-      type: 'advanced', name: L('Cor do semáforo e tempo que falta', 'Traffic-light colour and time left'),
+      type: 'advanced', name: L('Cor do timer e tempo que falta', 'Timer colour and time left'),
       options: [O.timer, { type: 'dropdown', id: 'style', label: L('Estilo', 'Style'), default: 'bar', choices: [{ id: 'bar', label: L('Barra', 'Bar') }, { id: 'ring', label: L('Anel', 'Ring') }, { id: 'fill', label: L('Botão todo a cor', 'Whole button in colour') }] }],
       callback: f => {
         const v = this.online && this.view(f.options.timer); if (!v) return { color: 0x77838e };

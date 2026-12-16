@@ -20,7 +20,7 @@
     messageoff: '<path d="M4 5h16v11H11l-4.500 4v-4H4z" stroke-linejoin="round"/><path d="M9.500 8l5 5M14.500 8l-5 5"/>',
     copy: '<rect x="8.500" y="8.500" width="11" height="11" rx="1.600"/><path d="M15.500 5h-9.400A1.600 1.600 0 0 0 4.500 6.600V16"/>',
     trash: '<path d="M4.500 7h15M9.500 7V4.500h5V7M6.500 7l.9 12.500h9.200L17.500 7"/>',
-    light: '<rect x="7" y="2.500" width="10" height="19" rx="4"/><circle cx="12" cy="7" r="1.700" fill="currentColor"/><circle cx="12" cy="12" r="1.700"/><circle cx="12" cy="17" r="1.700"/>',
+    colour: '<path d="M12 3.500c3.500 4.200 6 7 6 10.200a6 6 0 0 1-12 0c0-3.200 2.500-6 6-10.200z" stroke-linejoin="round"/><path d="M9.300 14a2.800 2.800 0 0 0 2.700 2.700"/>',
     phone: '<rect x="6.500" y="2.500" width="11" height="19" rx="2"/><path d="M10.500 18.500h3"/>',
     fit: '<path d="M3.500 5v14M20.500 5v14M7 12h10M9.500 9l-3 3 3 3M14.500 9l3 3-3 3"/>',
     clock: '<circle cx="12" cy="12" r="8.600"/><path d="M12 7v5.300l3.500 2"/>',

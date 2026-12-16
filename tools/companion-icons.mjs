@@ -7,7 +7,7 @@ const GO = '#2fd071', WAIT = '#ffc22e', STOP = '#ff6a5e', TX = '#f1f4f6', INK = 
 const set = {
   play: ['play', GO], pause: ['pause', INK], reset: ['reset', TX], next: ['next', TX], prev: ['prev', TX], plus: ['plus', GO], minus: ['minus', STOP], fit: ['fit', TX],
   clock: ['clock', WAIT], message: ['message', TX, 22], message_on: ['message', INK, 22], messageoff: ['messageoff', STOP], black: ['black', TX], black_on: ['black', INK], flash: ['flash', WAIT],
-  hdmi: ['hdmi', TX], hdmi_on: ['hdmi', INK], ndi: ['ndi', TX], ndi_on: ['ndi', INK], web: ['web', TX], web_on: ['web', INK], light: ['light', GO],
+  hdmi: ['hdmi', TX], hdmi_on: ['hdmi', INK], ndi: ['ndi', TX], ndi_on: ['ndi', INK], web: ['web', TX], web_on: ['web', INK],
 };
 const out = {};
 for (const [k, [n, c, z = 36]] of Object.entries(set)) {

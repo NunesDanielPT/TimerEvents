@@ -1,8 +1,8 @@
-/* TIMER EVENTS — settings pages and the traffic-light editor. */
+/* TIMER EVENTS — settings pages and the colour editor. */
 'use strict';
 let page = null, ipPick = 0; window.recording = null;
 const PAGES = () => ({
-  general: L('Geral', 'General'), looks: L('Aspeto do timer', 'Timer look'), lights: L('Semáforo', 'Traffic light'), presets: L('Tempos rápidos', 'Quick times'), messages: L('Mensagens', 'Messages'),
+  general: L('Geral', 'General'), looks: L('Aspeto do timer', 'Timer look'), lights: L('Cores do tempo', 'Time colours'), presets: L('Tempos rápidos', 'Quick times'), messages: L('Mensagens', 'Messages'),
   outputs: L('Saídas', 'Outputs'), net: L('Rede e telemóvel', 'Network and phone'), companion: 'Companion', keys: L('Atalhos', 'Shortcuts'), updates: L('Atualizações', 'Updates'), about: L('Sobre', 'About'),
 });
 const head = (t, p) => `<h1>${t}</h1><p class="lead">${p}</p>`;
@@ -10,7 +10,7 @@ const field = (name, html, small) => `<div class="f"><span>${name}</span><div>${
 const check = (attr, on, txt) => `<label class="ck"><input type="checkbox" ${attr}${on ? ' checked' : ''}>${txt}</label>`;
 const base = () => { const n = A.net, i = n.ips[Math.min(ipPick, n.ips.length - 1)]; return 'http://' + (i ? i.ip : 'localhost') + ':' + n.port; };
 
-/* ---------- traffic-light editor (the general one, and one per timer) ---------- */
+/* ---------- colour editor (the general one, and one per timer) ---------- */
 function lightsEditor(Lt, durSec) {
   const sec = Lt.unit === 'sec';
   const name = (s, i) => (i === 0 ? L('Desde o início', 'From the start') : +s.at === 0 ? L('Quando o tempo acaba', 'When time is up') : L('Quando faltar', 'When this is left'));
@@ -29,7 +29,7 @@ function openLights() { $('#dialog').hidden = false; drawDialog(); }
 function closeDialog() { $('#dialog').hidden = true; }
 function drawDialog() {
   if ($('#dialog').hidden) return; const t = cur();
-  put('#dialog', `<div><h1>${L('Semáforo de', 'Traffic light for')} ${esc(t.name)}</h1>
+  put('#dialog', `<div><h1>${L('Cores de', 'Colours for')} ${esc(t.name)}</h1>
     <div class="row" style="margin-bottom:16px"><div class="seg"><button data-own="0" class="${t.lights ? '' : 'on'}">${L('Igual ao geral', 'Same as the general one')}</button><button data-own="1" class="${t.lights ? 'on' : ''}">${L('Só para este timer', 'Just for this timer')}</button></div></div>
     ${t.lights ? lightsEditor(t.lights, t.subs.length ? t.subs[0].dur : t.dur) : `<div class="zone" style="background:${zones(S.cfg.lights, t.dur)}"></div>`}
     <h2 style="margin:22px 0 8px">${L('Quando o tempo acaba', 'When time is up')}</h2><div class="seg"><button data-over="count" class="${t.over !== 'hold' ? 'on' : ''}">${L('Continuar a contar (+00:30)', 'Keep counting (+00:30)')}</button><button data-over="hold" class="${t.over === 'hold' ? 'on' : ''}">${L('Parar em 00:00', 'Stop at 00:00')}</button></div>
@@ -47,7 +47,7 @@ const P = {
     field(L('Letra dos números', 'Number font'), `<select data-look="font">${opt('barlow', L('Sinalética', 'Signage'), k.font)}${opt('led', 'LED', k.font)}${opt('mono', 'Mono', k.font)}${opt('black', L('Grossa', 'Heavy'), k.font)}</select>`) +
     field(L('Fundo', 'Background'), `<input type="color" data-look="bg" value="${k.bg}">`) + field(L('Brilho', 'Glow'), check('data-look="glow"', k.glow, L('Números com brilho à volta', 'Numbers with a glow around them'))) +
     field(L('Relógio', 'Clock'), `<input type="color" data-look="clockColor" value="${k.clockColor}">` + check('data-look="clockSecs"', k.clockSecs, L('Mostrar segundos', 'Show seconds'))); },
-  lights: c => head(L('Semáforo', 'Traffic light'), L('A cor do timer conforme o tempo que falta. Vale para todos, menos para os timers com semáforo próprio.', 'The timer’s colour according to the time left. It applies to every timer except those with their own light.')) + lightsEditor(c.lights, cur().dur),
+  lights: c => head(L('Cores do tempo', 'Time colours'), L('A cor do timer conforme o tempo que falta. Vale para todos, menos para os timers com cores próprias.', 'The timer’s colour according to the time left. It applies to every timer except those with their own colours.')) + lightsEditor(c.lights, cur().dur),
   presets: c => head(L('Tempos rápidos', 'Quick times'), L('Os botões de tempo por baixo do timer. Os primeiros nove têm atalho no teclado (1 a 9) e botão no Companion.', 'The time buttons under the timer. The first nine have a keyboard shortcut (1 to 9) and a Companion button.')) +
     `<div class="chips">${c.presets.map((p, i) => `<span class="row" style="gap:2px"><input type="text" class="num" data-pre="${i}" value="${T(p)}" style="width:92px;text-align:center"><button class="btn quiet ic bad" data-predel="${i}" title="${L('Retirar', 'Remove')}">${ic('close')}</button></span>`).join('')}<button class="btn" data-preadd>${ic('plus')}${L('Tempo', 'Time')}</button></div><p class="mu">${L('Escreve 15 para 15 minutos, 5:30 ou 45s.', 'Type 15 for 15 minutes, 5:30 or 45s.')}</p>
     <h3>${L('Botões de acertar o tempo', 'Adjust buttons')}</h3>` + field(L('Passo pequeno', 'Small step'), `<input type="text" data-step="0" value="${T(c.steps[0])}" style="width:92px;text-align:center">`) + field(L('Passo grande', 'Large step'), `<input type="text" data-step="1" value="${T(c.steps[1])}" style="width:92px;text-align:center">`),
@@ -69,7 +69,7 @@ const P = {
     `<h3>${L('Comando no telemóvel', 'Phone remote')}</h3><div class="row" style="gap:22px;align-items:flex-start"><div class="qr" data-qr="${base()}/remote"></div><div><p style="margin-top:0">${L('Liga o telemóvel à mesma rede e lê o código.', 'Put the phone on the same network and scan the code.')}</p><code>${base()}/remote</code><p class="mu">${L('Ligados agora: ', 'Connected now: ')}${n.peers.remote} ${L('telemóveis', 'phones')}, ${n.peers.output} ${L('ecrãs', 'screens')}</p></div></div>
     <h3>${L('Saídas no browser', 'Outputs in a browser')}</h3>${c.outputs.map((o, i) => `<div class="url"><span>${esc(o.name)}</span><code>${base()}/out/${i + 1}</code><button class="btn" data-copy="${base()}/out/${i + 1}">${ic('copy')}${L('Copiar', 'Copy')}</button></div>`).join('')}<h3>${L('Ligação', 'Connection')}</h3>` +
     field(L('Porta', 'Port'), `<input type="number" data-net="port" min="1024" max="65535" value="${c.net.port}" style="width:110px">`) + field('PIN', `<input type="text" data-net="pin" maxlength="12" value="${esc(c.net.pin)}" placeholder="${L('sem PIN', 'no PIN')}" style="width:150px">`, L('Com PIN, só controla os timers quem o souber (telemóvel, Companion e HTTP). Ver as saídas não precisa de PIN.', 'With a PIN, only those who know it can control the timers (phone, Companion and HTTP). Viewing the outputs needs no PIN.')); },
-  companion: c => head('Companion', L('Botões com imagem, cor do semáforo e tempo a correr, para Stream Deck e outros.', 'Buttons with images, traffic-light colour and running time, for Stream Deck and others.')) +
+  companion: c => head('Companion', L('Botões com imagem, tempo a correr e a cor do timer, para Stream Deck e outros.', 'Buttons with images, running time and the timer’s colour, for Stream Deck and others.')) +
     field(L('Estado', 'Status'), `<span class="pill ${A.net.peers.companion ? 'ok' : ''}">${A.net.peers.companion ? L('Companion ligado', 'Companion connected') : L('À espera do Companion', 'Waiting for Companion')}</span>`) +
     `<h3>${L('Ligar pela primeira vez', 'Connecting for the first time')}</h3><ol class="steps">
       <li>${L('Guarda o módulo', 'Save the module')} <button class="btn" data-cmd="companionSave">${ic('save')}${L('Guardar módulo', 'Save module')}</button></li>

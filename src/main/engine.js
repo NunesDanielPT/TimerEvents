@@ -8,7 +8,7 @@ const { EventEmitter } = require('events');
 const fs = require('fs');
 const Core = require('../shared/core.js');
 
-const LAYOUTS = ['digits', 'ring', 'lights', 'fill', 'panel', 'bar', 'all'];
+const LAYOUTS = ['digits', 'ring', 'fill', 'panel', 'bar', 'all'];
 const uid = p => p + Math.random().toString(36).slice(2, 8);
 const clone = o => JSON.parse(JSON.stringify(o));
 
@@ -112,6 +112,7 @@ class Engine extends EventEmitter {
     if (!c.timers.some(t => t.id === c.selected)) c.selected = c.timers[0].id;
     for (const o of c.outputs) {
       if (!o.id) o.id = uid('o');
+      if (o.layout !== 'auto' && !LAYOUTS.includes(o.layout)) o.layout = 'auto'; // a layout that no longer exists
       if (o.source !== 'sel' && o.source !== 'all' && !c.timers.some(t => t.id === o.source)) o.source = 'sel';
     }
     for (const id of Object.keys(this.rt.timers)) if (!c.timers.some(t => t.id === id)) delete this.rt.timers[id];
