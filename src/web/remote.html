@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8"><title>TIMER EVENTS</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#20272e">
+<link rel="icon" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png">
+<link rel="stylesheet" href="/shared/fonts.css">
+<style>
+:root{--base:#20272e;--side:#262f37;--lift:#33404a;--line:#3d4a55;--tx:#f1f4f6;--mu:#a5b2bd;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+body{margin:0;background:var(--base);color:var(--tx);font:500 17px/1.35 Barlow,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button,input,select{font:inherit;color:inherit}button{background:var(--lift);border:0;border-radius:9px;min-height:52px;font-weight:600;padding:8px 10px;display:flex;align-items:center;justify-content:center;gap:8px}button:active{filter:brightness(1.3)}
+button:disabled{opacity:.35}:focus-visible{outline:2px solid #ffc22e}
+svg{width:1.3em;height:1.3em;flex:none}main{max-width:620px;margin:auto;padding:12px 14px 30px}
+#off{background:#ffc22e;color:#1b1500;font-weight:600;text-align:center;padding:8px}
+#tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px}#tabs button{flex:none;min-height:44px;padding:6px 14px;border-left:6px solid var(--c)}#tabs button.on{background:var(--tx);color:#161b20}
+#tabs b{font-variant-numeric:tabular-nums}
+#now{background:#000;border-radius:10px;padding:12px 16px 14px;text-align:center;position:relative;overflow:hidden}
+#now .n{font-weight:600;font-size:20px;min-height:1.35em}#now .t{font-size:min(27vw,168px);line-height:1;font-weight:700;font-variant-numeric:tabular-nums;color:var(--c)}#now .x{color:var(--mu);font-variant-numeric:tabular-nums;min-height:1.35em}
+#now i{position:absolute;left:0;bottom:0;height:7px;width:100%;background:var(--c);transform-origin:0 0}
+.g{display:grid;gap:8px;margin-top:8px}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:1fr 2fr 1fr}.g2{grid-template-columns:1fr 1fr}
+#go{min-height:68px;font-size:21px;background:var(--tx);color:#161b20}#go.run{background:#2fd071;color:#0e2a1a}
+h2{font-size:18px;margin:24px 0 6px}.msg{justify-content:flex-start;text-align:left;border-left:6px solid var(--k)}.msg.on{background:var(--k);color:var(--ki)}
+form{display:flex;gap:8px;margin-top:8px}input{flex:1;min-width:0;background:#1a2026;border:1px solid var(--line);border-radius:9px;padding:10px 12px;min-height:52px;user-select:text;-webkit-user-select:text}
+.sub{justify-content:space-between;min-height:46px}.sub.now{background:var(--tx);color:#161b20}.sub.done{opacity:.5}.sub span:last-child{font-variant-numeric:tabular-nums}
+#pin{position:fixed;inset:0;background:var(--base);display:grid;place-items:center;padding:24px;z-index:3}#pin form{flex-direction:column;width:260px}
+</style>
+</head>
+<body>
+<div id="off" hidden></div>
+<main>
+  <div id="tabs"></div>
+  <div id="now"><div class="n"></div><div class="t"></div><div class="x"></div><i></i></div>
+  <div class="g"><button id="go"></button></div>
+  <div class="g g3" id="subnav"><button data-c="prev" id="pv"></button><button data-c="next" id="nx"></button><button data-c="reset" class="rs"></button></div>
+  <div class="g" id="solo"><button data-c="reset" class="rs"></button></div>
+  <div class="g g4" id="steps"></div>
+  <div id="subs"></div>
+  <h2 id="hm"></h2><div class="g" id="msgs"></div>
+  <form id="free"><input maxlength="300" autocomplete="off"><button></button></form>
+  <div class="g g2"><button data-c="black" id="bk"></button><button data-c="flash" id="fl"></button></div>
+</main>
+<div id="pin" hidden><form><label for="pi"></label><input id="pi" autocomplete="off" inputmode="text"><button></button></form></div>
+<script src="/shared/core.js"></script><script src="/shared/icons.js"></script><script src="/shared/link.js"></script>
+<script>
+const $ = s => document.querySelector(s), ic = ICONS.svg, esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let S = null, sel = null, pin = ''; try { pin = localStorage.getItem('pin') || ''; } catch (e) {}
+const L = (pt, en) => (S && S.cfg.lang === 'en' ? en : pt);
+const link = Link({ role: 'remote', pin });
+const set = (e, h) => { if (e._h !== h) { e._h = h; e.innerHTML = h; } };
+const T = () => S.cfg.timers.find(t => t.id === sel) || S.cfg.timers.find(t => t.id === S.cfg.selected);
+const run = (c, a) => link.run(c, Object.assign({ timer: T().id }, a));
+const ink = c => { const n = parseInt(c.slice(1), 16); return (n >> 16 & 255) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11 > 120 ? '#000' : '#fff'; };
+link.onauth = ok => { $('#pin').hidden = ok; if (!ok) $('#pi').focus(); };
+link.onstatus = on => { $('#off').hidden = on; $('#off').textContent = L('Sem ligação ao TIMER EVENTS. A tentar de novo.', 'No connection to TIMER EVENTS. Trying again.'); };
+link.onstate = s => {
+  S = s; document.documentElement.lang = s.cfg.lang; const t = T(), c = s.cfg, step = (x, g) => `<button data-add="${x * g}">${g < 0 ? '−' : '+'}${Core.fmtShort(x)}</button>`;
+  set($('#tabs'), c.timers.length < 2 ? '' : c.timers.map(x => `<button data-t="${x.id}" class="${x.id === t.id ? 'on' : ''}"><span>${esc(x.name)}</span> <b></b></button>`).join(''));
+  set($('#steps'), t.mode === 'clock' ? '' : step(c.steps[1], -1) + step(c.steps[0], -1) + step(c.steps[0], 1) + step(c.steps[1], 1));
+  $('#subnav').hidden = !t.subs.length; $('#solo').hidden = !!t.subs.length || t.mode === 'clock'; $('#go').hidden = t.mode === 'clock';
+  set($('#pv'), ic('prev')); set($('#nx'), ic('next') + L('Seguinte', 'Next')); document.querySelectorAll('.rs').forEach(b => set(b, ic('reset') + (b.parentNode.id === 'solo' ? L('Repor', 'Reset') : '')));
+  set($('#hm'), L('Mensagens', 'Messages')); const on = s.rt.msgs || [];
+  set($('#msgs'), (on.length ? `<button data-c="messageClear">${ic('messageoff')}${L('Tirar do ecrã', 'Take off screen')}</button>` : '') + c.messages.map(m => `<button class="msg${on.some(x => x.from === m.id) ? ' on' : ''}" data-m="${m.id}" style="--k:${m.color};--ki:${ink(m.color)}">${esc(m.text)}</button>`).join(''));
+  $('#free input').placeholder = L('Outra mensagem', 'Another message'); set($('#free button'), L('Enviar', 'Send'));
+  const bk = c.outputs.length && c.outputs.every(o => s.rt.black[o.id]); set($('#bk'), ic('black') + (bk ? L('Tirar o preto', 'Remove black') : L('Preto', 'Black'))); set($('#fl'), ic('flash') + L('Piscar', 'Flash'));
+  $('#pin label').textContent = L('PIN do TIMER EVENTS', 'TIMER EVENTS PIN'); $('#pin button').textContent = L('Entrar', 'Sign in');
+};
+setInterval(() => {
+  if (!S) return; const c = link.clock(), t = T(), v = Core.view(t, S.rt.timers[t.id], S.cfg, c.now, c.wall), q = $('#now');
+  q.style.setProperty('--c', v.color); const tx = (e, x) => { if (e.textContent !== x) e.textContent = x; };
+  tx(q.children[0], v.sub ? v.sub.name : t.name); tx(q.children[1], v.text); q.children[1].style.fontSize = v.text.length > 5 ? 'min(19vw,120px)' : '';
+  tx(q.children[2], v.sub ? 'Total ' + v.main.text + (v.slack < -999 ? L('  atraso ', '  late by ') + Core.fmt(v.slack / 1000) : '') : ''); q.children[3].style.transform = `scaleX(${v.frac})`;
+  const r = v.st === 'run'; $('#go').className = r ? '' : 'run'; set($('#go'), ic(r ? 'pause' : 'play') + (r ? L('Pausar', 'Pause') : v.st === 'pause' ? L('Continuar', 'Resume') : L('Iniciar', 'Start')));
+  set($('#subs'), v.subs.length ? `<h2>${L('Oradores', 'Speakers')}</h2><div class="g">` + v.subs.map(s => `<button class="sub ${s.state}" data-g="${s.id}"><span>${esc(s.name)}</span><span>${Core.fmt(Math.floor((s.state === 'done' && s.used != null ? s.used : s.dur) / 1000))}</span></button>`).join('') + '</div>' : '');
+  S.cfg.timers.forEach((x, i) => { const b = $('#tabs').children[i]; if (!b) return; const w = Core.view(x, S.rt.timers[x.id], S.cfg, c.now, c.wall); tx(b.lastChild, w.text); b.style.setProperty('--c', w.color); });
+}, 100);
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !S) return; const d = b.dataset;
+  if (b.id === 'go') run('toggle'); else if (d.t) { sel = d.t; link.onstate(S); } else if (d.add) run('add', { sec: +d.add }); else if (d.g) run('goto', { sub: d.g });
+  else if (d.m) b.classList.contains('on') ? link.run('messageClear', {}) : link.run('message', { id: d.m }); else if (['black', 'flash', 'messageClear'].includes(d.c)) link.run(d.c, {}); else if (d.c) run(d.c);
+});
+$('#free').onsubmit = e => { e.preventDefault(); const i = $('#free input'); if (i.value.trim()) link.run('message', { text: i.value }).then(r => { if (r.ok) i.value = ''; }); i.blur(); };
+$('#pin form').onsubmit = e => { e.preventDefault(); pin = $('#pi').value.trim(); try { localStorage.setItem('pin', pin); } catch (x) {} link.login(pin); $('#pi').value = ''; };
+</script>
+</body>
+</html>

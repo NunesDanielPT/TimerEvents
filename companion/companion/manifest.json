@@ -1,0 +1,17 @@
+{
+  "$schema": "../node_modules/@companion-module/base/assets/manifest.schema.json",
+  "id": "nunes-timerevents",
+  "name": "nunes-timerevents",
+  "shortname": "timerevents",
+  "description": "Control TIMER EVENTS: stage timers, speakers, outputs and messages",
+  "version": "0.0.0",
+  "license": "MIT",
+  "repository": "git+https://github.com/NunesDanielPT/TimerEvents.git",
+  "bugs": "https://github.com/NunesDanielPT/TimerEvents/issues",
+  "maintainers": [{ "name": "Daniel Nunes", "github": "NunesDanielPT" }],
+  "legacyIds": [],
+  "runtime": { "type": "node22", "api": "nodejs-ipc", "apiVersion": "0.0.0", "entrypoint": "../src/main.js" },
+  "manufacturer": "Daniel Nunes",
+  "products": ["TIMER EVENTS"],
+  "keywords": ["timer", "countdown", "stage", "speaker", "showkit"]
+}

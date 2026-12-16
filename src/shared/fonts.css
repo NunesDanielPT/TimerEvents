@@ -1,0 +1,11 @@
+/* All fonts are SIL Open Font License; see assets/FONTS.md */
+@font-face{font-family:Barlow;font-weight:500;src:url(fonts/barlow-ext-500.woff2);unicode-range:U+0100-02BA,U+1E00-1E9F}
+@font-face{font-family:Barlow;font-weight:600;src:url(fonts/barlow-ext-600.woff2);unicode-range:U+0100-02BA,U+1E00-1E9F}
+@font-face{font-family:Barlow;font-weight:700;src:url(fonts/barlow-ext-700.woff2);unicode-range:U+0100-02BA,U+1E00-1E9F}
+@font-face{font-family:Barlow;font-weight:500;src:url(fonts/barlow-500.woff2);unicode-range:U+0000-00FF,U+02BB-206F,U+20AC,U+2122,U+2191,U+2193,U+2212}
+@font-face{font-family:Barlow;font-weight:600;src:url(fonts/barlow-600.woff2);unicode-range:U+0000-00FF,U+02BB-206F,U+20AC,U+2122,U+2191,U+2193,U+2212}
+@font-face{font-family:Barlow;font-weight:700;src:url(fonts/barlow-700.woff2);unicode-range:U+0000-00FF,U+02BB-206F,U+20AC,U+2122,U+2191,U+2193,U+2212}
+@font-face{font-family:"TE barlow";src:url(fonts/barlowc-600.woff2)}
+@font-face{font-family:"TE led";src:url(fonts/dseg7.woff2)}
+@font-face{font-family:"TE mono";src:url(fonts/robotomono-600.woff2)}
+@font-face{font-family:"TE black";src:url(fonts/archivoblack.woff2)}

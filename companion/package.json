@@ -1,0 +1,13 @@
+{
+  "name": "nunes-timerevents",
+  "version": "1.0.0",
+  "description": "Companion module for TIMER EVENTS (ShowKit)",
+  "type": "module",
+  "main": "src/main.js",
+  "license": "MIT",
+  "private": true,
+  "repository": { "type": "git", "url": "git+https://github.com/NunesDanielPT/TimerEvents.git" },
+  "scripts": { "prebuild": "node copy-core.mjs", "build": "companion-module-build" },
+  "dependencies": { "@companion-module/base": "~1.12.0", "ws": "^8.18.0" },
+  "devDependencies": { "@companion-module/tools": "^2.4.0" }
+}

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8"><title>TIMER EVENTS</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../shared/fonts.css"><link rel="stylesheet" href="../shared/stage.css">
+<style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}body{cursor:none}
+#off{position:fixed;left:1vw;bottom:1vw;width:1.2vmin;height:1.2vmin;min-width:6px;min-height:6px;border-radius:50%;background:#ff4b3e;display:none}</style>
+</head>
+<body>
+<div id="s"></div><div id="off"></div>
+<script src="../shared/core.js"></script><script src="../shared/stage.js"></script><script src="../shared/link.js"></script>
+<script>
+const q = new URLSearchParams(location.search);
+const ref = q.get('out') || decodeURIComponent((/\/out\/([^/]+)/.exec(location.pathname) || [])[1] || '1');
+const node = document.getElementById('s'), app = !!(window.api && window.api.state);
+let st = null;
+const link = Link({ role: 'output', out: ref });
+link.onstate = s => {
+  const L = s.cfg.outputs, o = L.find(x => x.id === ref) || L[+ref - 1] || L[0];
+  if (!o) { node.textContent = ''; st = null; return; }
+  if (!st || st.o.out !== o.id) st = new Stage(node, { out: o.id });
+  st.data(s);
+  if (!app) document.body.style.background = o.alpha ? 'transparent' : s.cfg.look.bg;
+};
+// the picture stays up without the network: the timers carry on by themselves and only a small red dot shows
+link.onstatus = on => { document.getElementById('off').style.display = on || app ? 'none' : 'block'; };
+const loop = () => { if (st) { const c = link.clock(); st.draw(c.now, c.wall); } requestAnimationFrame(loop); };
+Stage.ready.then(loop);
+if (!app && navigator.wakeLock) { const k = () => navigator.wakeLock.request('screen').catch(() => {}); k(); document.addEventListener('visibilitychange', () => { if (!document.hidden) k(); }); }
+</script>
+</body>
+</html>

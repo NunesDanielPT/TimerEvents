@@ -1,0 +1,100 @@
+{
+  "name": "timer-events",
+  "productName": "TIMER EVENTS",
+  "version": "1.0.0",
+  "description": "Stage timers for live events: several timers, sub-timers, traffic light, HDMI / NDI / network outputs and Companion. Part of ShowKit.",
+  "main": "src/main/main.js",
+  "author": "Daniel Nunes <https://github.com/NunesDanielPT>",
+  "license": "MIT",
+  "homepage": "https://github.com/NunesDanielPT/TimerEvents",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/*.test.mjs",
+    "companion": "cd companion && npm ci && npm run build",
+    "dist": "electron-builder --win nsis --x64 --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11",
+    "koffi": "^3.5.0",
+    "qrcode-generator": "^2.0.4",
+    "ws": "^8.23.3"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "playwright-core": "^1.66.0"
+  },
+  "build": {
+    "appId": "pt.danielnunes.timerevents",
+    "productName": "TIMER EVENTS",
+    "executableName": "TimerEvents",
+    "copyright": "© Daniel Nunes",
+    "npmRebuild": false,
+    "files": [
+      "src/**/*",
+      "assets/icon.png",
+      "assets/showkit.png",
+      "package.json",
+      "!node_modules/koffi/{src,doc,vendor}/**"
+    ],
+    "asarUnpack": [
+      "node_modules/koffi/**",
+      "node_modules/@koromix/**"
+    ],
+    "extraResources": [
+      {
+        "from": "companion",
+        "to": "companion",
+        "filter": [
+          "nunes-timerevents-*.tgz"
+        ]
+      }
+    ],
+    "electronLanguages": [
+      "pt-PT",
+      "en-US"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "TIMER EVENTS",
+      "uninstallDisplayName": "TIMER EVENTS",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerSidebar": "build/installerSidebar.bmp",
+      "uninstallerSidebar": "build/uninstallerSidebar.bmp",
+      "installerLanguages": [
+        "pt_PT",
+        "en_US"
+      ],
+      "artifactName": "TIMER-EVENTS-Setup-${version}.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "NunesDanielPT",
+        "repo": "TimerEvents",
+        "releaseType": "release"
+      }
+    ]
+  }
+}

@@ -1,0 +1,58 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            companion/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Test the timer engine
+        run: npm test
+      - name: Build the Companion module
+        run: npm run companion
+      - name: Build the installer
+        run: npm run dist
+      - name: Install and run it on Windows
+        shell: pwsh
+        timeout-minutes: 6
+        run: ./tests/windows-smoke.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: TIMER-EVENTS-Setup
+          path: |
+            dist/TIMER-EVENTS-Setup-*.exe
+            dist/TIMER-EVENTS-Setup-*.exe.blockmap
+            dist/latest.yml
+            dist/windows.png
+            companion/nunes-timerevents-*.tgz
+      - name: Publish the release (only for a new version)
+        if: github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message, '[no release]')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(node -p "require('./package.json').version")
+          if gh release view "v$V" > /dev/null 2>&1; then
+            echo "Release v$V already exists, nothing to publish."
+            exit 0
+          fi
+          awk -v v="$V" '$0 ~ "^## " v {f=1; next} /^## / {f=0} f' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "TIMER EVENTS v$V" > notes.md
+          gh release create "v$V" "dist/TIMER-EVENTS-Setup-$V.exe" "dist/TIMER-EVENTS-Setup-$V.exe.blockmap" dist/latest.yml companion/nunes-timerevents-*.tgz --title "TIMER EVENTS v$V" --notes-file notes.md
